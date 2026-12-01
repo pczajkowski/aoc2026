@@ -35,7 +35,7 @@ type ID struct {
 	Count int
 }
 
-func part1(frequencies map[int]int) int {
+func part1and2(frequencies map[int]int) (int, int) {
 	var ids []ID
 	for value, count := range frequencies {
 		ids = append(ids, ID{Value: value, Count: count})
@@ -45,12 +45,18 @@ func part1(frequencies map[int]int) int {
 		return ids[i].Count > ids[j].Count
 	})
 
-	result := 1
+	part1 := 1
 	for i := 0; i < 3; i++ {
-		result *= ids[i].Value
+		part1 *= ids[i].Value
 	}
 
-	return result
+	part2 := 1
+	last := len(ids) - 1
+	for i := 0; i < 3; i++ {
+		part2 *= ids[last-i].Value
+	}
+
+	return part1, part2
 }
 
 func main() {
@@ -65,5 +71,7 @@ func main() {
 	}
 
 	frequencies := readInput(file)
-	fmt.Println("Part1:", part1(frequencies))
+	part1, part2 := part1and2(frequencies)
+	fmt.Println("Part1:", part1)
+	fmt.Println("Part2:", part2)
 }
