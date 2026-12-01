@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sort"
 	"strconv"
 )
 
@@ -29,6 +30,29 @@ func readInput(file *os.File) map[int]int {
 	return frequencies
 }
 
+type ID struct {
+	Value int
+	Count int
+}
+
+func part1(frequencies map[int]int) int {
+	var ids []ID
+	for value, count := range frequencies {
+		ids = append(ids, ID{Value: value, Count: count})
+	}
+
+	sort.Slice(ids, func(i, j int) bool {
+		return ids[i].Count > ids[j].Count
+	})
+
+	result := 1
+	for i := 0; i < 3; i++ {
+		result *= ids[i].Value
+	}
+
+	return result
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -41,5 +65,5 @@ func main() {
 	}
 
 	frequencies := readInput(file)
-	fmt.Println(frequencies)
+	fmt.Println("Part1:", part1(frequencies))
 }
