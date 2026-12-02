@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"log"
 	"os"
@@ -86,7 +87,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	program = program[:len(program)-1]
+	program = bytes.TrimSpace(program)
 	distances := getDistances()
 
 	fmt.Println("Part1:", part1(program, distances))
