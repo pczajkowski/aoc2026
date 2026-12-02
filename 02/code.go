@@ -8,14 +8,6 @@ import (
 
 var path []byte = []byte{'r', 'o', 'y', 'g', 'b', 'v'}
 
-func abs(x int) int {
-	if x < 0 {
-		return -x
-	}
-
-	return x
-}
-
 func getDistances() map[byte]map[byte]int {
 	distances := make(map[byte]map[byte]int)
 
