@@ -46,8 +46,8 @@ func hasTrees(tree, nextTree int, row []int) bool {
 
 func part1(trees [][]int, maze []string) int {
 	var squares int
-	maxX := len(trees[0]) - 2
-	maxY := len(trees) - 2
+	maxX := len(maze[0]) - 2
+	maxY := len(maze) - 2
 	edgeY := maxY + 1
 
 	for row := range trees {
@@ -56,7 +56,7 @@ func part1(trees [][]int, maze []string) int {
 		}
 
 		for col, tree := range trees[row] {
-			if col > maxX {
+			if tree > maxX {
 				break
 			}
 
