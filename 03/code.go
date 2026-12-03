@@ -77,6 +77,61 @@ func part1(trees [][]int, maze []string) int {
 	return squares
 }
 
+func part2(trees [][]int, maze []string) int {
+	var squares int
+	maxX := len(maze[0]) - 2
+	maxY := len(maze) - 2
+	edgeY := maxY + 1
+
+	for row := range trees {
+		if row > maxY {
+			break
+		}
+
+		for _, tree := range trees[row] {
+			if tree > maxX {
+				break
+			}
+
+			for y := row; y <= maxY; y++ {
+				for _, nextTree := range trees[y] {
+					if nextTree <= tree {
+						continue
+					}
+
+					dx := nextTree - tree
+					dy := y - row
+
+					bottomLeftRow := row + dx
+					if bottomLeftRow > edgeY {
+						continue
+					}
+
+					bottomLeftCol := tree - dy
+					if bottomLeftCol < 0 || maze[bottomLeftRow][bottomLeftCol] != '#' {
+						continue
+					}
+
+					bottomRightRow := y + dx
+					if bottomRightRow > edgeY {
+						continue
+					}
+
+					bottomRightCol := nextTree - dy
+					if bottomRightCol < 0 || maze[bottomRightRow][bottomRightCol] != '#' {
+						continue
+					}
+
+					squares++
+				}
+			}
+
+		}
+	}
+
+	return squares
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -92,4 +147,5 @@ func main() {
 
 	trees, maze := readInput(file)
 	fmt.Println("Part1:", part1(trees, maze))
+	fmt.Println("Part2:", part2(trees, maze))
 }
