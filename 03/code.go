@@ -7,9 +7,10 @@ import (
 	"os"
 )
 
-func readInput(file *os.File) [][]int {
+func readInput(file *os.File) ([][]int, []string) {
 	scanner := bufio.NewScanner(file)
 	var trees [][]int
+	var maze []string
 
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -17,6 +18,7 @@ func readInput(file *os.File) [][]int {
 			break
 		}
 
+		maze = append(maze, line)
 		trees = append(trees, []int{})
 		for i, char := range line {
 			if char == '#' {
@@ -25,7 +27,54 @@ func readInput(file *os.File) [][]int {
 		}
 	}
 
-	return trees
+	return trees, maze
+}
+
+func hasTrees(tree, nextTree int, row []int) bool {
+	var found1, found2 bool
+	for _, t := range row {
+		if t == tree {
+			found1 = true
+		}
+		if t == nextTree {
+			found2 = true
+		}
+	}
+
+	return found1 && found2
+}
+
+func part1(trees [][]int, maze []string) int {
+	var squares int
+	maxX := len(trees[0]) - 2
+	maxY := len(trees) - 2
+	edgeY := maxY + 1
+
+	for row := range trees {
+		if row > maxY {
+			break
+		}
+
+		for col, tree := range trees[row] {
+			if col > maxX {
+				break
+			}
+
+			for j := col + 1; j < len(trees[row]); j++ {
+				nextTree := trees[row][j]
+				bottomRow := row + nextTree - tree
+				if bottomRow > edgeY {
+					break
+				}
+
+				if hasTrees(tree, nextTree, trees[bottomRow]) {
+					squares++
+				}
+			}
+		}
+	}
+
+	return squares
 }
 
 func main() {
@@ -41,6 +90,6 @@ func main() {
 
 	defer file.Close()
 
-	trees := readInput(file)
-	fmt.Println(trees)
+	trees, maze := readInput(file)
+	fmt.Println("Part1:", part1(trees, maze))
 }
