@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 )
 
 func readInput(file *os.File) []string {
@@ -21,16 +22,6 @@ func readInput(file *os.File) []string {
 	}
 
 	return lines
-}
-
-func part1(lines []string) int {
-	var total int
-
-	for _, line := range lines {
-		total += shortestPattern(line)
-	}
-
-	return total
 }
 
 func shortestPattern(s string) int {
@@ -61,6 +52,22 @@ func shortestPattern(s string) int {
 	return -1
 }
 
+func part1(lines []string) int {
+	var total int
+
+	for _, line := range lines {
+		total += shortestPattern(line)
+	}
+
+	return total
+}
+
+func part2(lines []string) int {
+	bigOne := strings.Join(lines, "")
+
+	return shortestPattern(bigOne)
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -76,4 +83,5 @@ func main() {
 
 	lines := readInput(file)
 	fmt.Println("Part1:", part1(lines))
+	fmt.Println("Part2:", part2(lines))
 }
