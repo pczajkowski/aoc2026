@@ -66,6 +66,55 @@ func splitNodes(connections map[int][]int) [][]Node {
 	return nodes
 }
 
+func findPath(prev, next int, connections map[int][]int) []int {
+	path := []int{prev, next}
+
+	for {
+		var end bool
+
+		for _, edge := range connections[next] {
+			if edge == prev {
+				continue
+			} else if len(connections[edge]) == 4 {
+				continue
+			} else if len(connections[edge]) == 2 {
+				path = append(path, edge)
+				end = true
+				break
+			}
+
+			prev = next
+			next = edge
+			path = append(path, next)
+		}
+
+		if end {
+			break
+		}
+	}
+
+	return path
+}
+
+func findPathsFromCorners(corners []Node, connections map[int][]int) map[int][][]int {
+	paths := make(map[int][][]int)
+
+	for _, corner := range corners {
+		for _, edge := range corner.edges {
+			paths[corner.main] = append(paths[corner.main], findPath(corner.main, edge, connections))
+		}
+	}
+
+	return paths
+}
+
+func part1(nodes [][]Node, connections map[int][]int) int {
+	pathsFromCorners := findPathsFromCorners(nodes[0], connections)
+	fmt.Println(pathsFromCorners)
+
+	return 0
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -81,5 +130,5 @@ func main() {
 
 	connections := readInput(file)
 	nodes := splitNodes(connections)
-	fmt.Println(nodes)
+	part1(nodes, connections)
 }
