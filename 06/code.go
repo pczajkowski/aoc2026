@@ -114,7 +114,16 @@ func findPathsFromCorners(corners []Node, connections map[int][]int) map[int][][
 
 func part1(nodes [][]Node, connections map[int][]int) int {
 	pathsFromCorners := findPathsFromCorners(nodes[0], connections)
-	fmt.Println(pathsFromCorners)
+	middles := make(map[int]bool)
+
+	for _, cornerPaths := range pathsFromCorners {
+		for _, path := range cornerPaths {
+			middle := len(path) / 2
+			middles[path[middle]] = true
+		}
+	}
+
+	fmt.Println(middles)
 
 	return 0
 }
