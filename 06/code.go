@@ -112,20 +112,111 @@ func findPathsFromCorners(corners []Node, connections map[int][]int) map[int][][
 	return paths
 }
 
-func part1(nodes [][]Node, connections map[int][]int) int {
-	pathsFromCorners := findPathsFromCorners(nodes[0], connections)
-	middles := make(map[int]bool)
-
-	for _, cornerPaths := range pathsFromCorners {
-		for _, path := range cornerPaths {
-			middle := len(path) / 2
-			middles[path[middle]] = true
+func shareCorners(corners1, corners2 []int) bool {
+	for _, corner1 := range corners1 {
+		for _, corner2 := range corners2 {
+			if corner1 == corner2 {
+				return true
+			}
 		}
 	}
 
-	fmt.Println(middles)
+	return false
+}
 
-	return 0
+type Point struct {
+	state  int
+	parent *Point
+	cost   int
+}
+
+func (this *Point) Path() []int {
+	path := []int{this.state}
+	current := this
+
+	for {
+		if current.parent == nil {
+			break
+		}
+
+		current = current.parent
+		path = append(path, current.state)
+	}
+
+	return path
+}
+
+func findPathTo(start, end Point, connections map[int][]int, maxCost int) *Point {
+	frontier := []*Point{&start}
+	explored := make(map[int]int)
+
+	for {
+		if len(frontier) == 0 {
+			break
+		}
+
+		last := len(frontier) - 1
+		current := frontier[last]
+		frontier = frontier[:last]
+
+		if current.state == end.state {
+			return current
+		}
+
+		successors := connections[current.state]
+		for i := range successors {
+			exploredCost, exists := explored[successors[i]]
+			if exists && exploredCost <= current.cost+1 {
+				continue
+			}
+
+			if len(connections[successors[i]]) == 3 && successors[i] != end.state {
+				continue
+			}
+
+			if current.cost+1 > maxCost {
+				continue
+			}
+
+			explored[successors[i]] = current.cost + 1
+			frontier = append(frontier, &Point{state: successors[i], parent: current, cost: current.cost + 1})
+		}
+	}
+
+	return nil
+}
+
+func part1(nodes [][]Node, connections map[int][]int) int {
+	pathsFromCorners := findPathsFromCorners(nodes[0], connections)
+	middles := make(map[int][]int)
+
+	var maxPathLength int
+	for _, cornerPaths := range pathsFromCorners {
+		for _, path := range cornerPaths {
+			maxPathLength = len(path)
+			middle := len(path) / 2
+			middles[path[middle]] = append(middles[path[middle]], []int{path[0], path[len(path)-1]}...)
+		}
+	}
+
+	firstMiddle := -1
+	var secondMiddle int
+	for middle, corners := range middles {
+		if firstMiddle == -1 {
+			firstMiddle = middle
+			continue
+		}
+
+		if !shareCorners(middles[firstMiddle], corners) {
+			secondMiddle = middle
+			break
+		}
+	}
+
+	finalPoint := findPathTo(Point{state: firstMiddle, cost: 1}, Point{state: secondMiddle}, connections, maxPathLength)
+
+	path := finalPoint.Path()
+	return path[len(path)/2]
 }
 
 func main() {
@@ -143,5 +234,5 @@ func main() {
 
 	connections := readInput(file)
 	nodes := splitNodes(connections)
-	part1(nodes, connections)
+	fmt.Println("Part1:", part1(nodes, connections))
 }
