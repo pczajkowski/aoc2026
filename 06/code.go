@@ -68,12 +68,15 @@ func splitNodes(connections map[int][]int) [][]Node {
 
 func findPath(prev, next int, connections map[int][]int) []int {
 	path := []int{prev, next}
+	checked := make(map[int]bool)
+	checked[prev] = true
+	checked[next] = true
 
 	for {
 		var end bool
 
 		for _, edge := range connections[next] {
-			if edge == prev {
+			if checked[edge] {
 				continue
 			} else if len(connections[edge]) == 4 {
 				continue
@@ -86,6 +89,7 @@ func findPath(prev, next int, connections map[int][]int) []int {
 			prev = next
 			next = edge
 			path = append(path, next)
+			checked[next] = true
 		}
 
 		if end {
