@@ -203,23 +203,131 @@ func solveClues(point Point, points map[string]Point) *Point {
 	return nil
 }
 
+func findPointInClues(name string, points map[string]Point) *Point {
+	for _, point := range points {
+		for _, clue := range point.clues {
+			switch clue.kind {
+			case From:
+				if clue.aName != name {
+					continue
+				}
+
+				mainPoint := &point
+				if !mainPoint.found {
+					mainPoint = solveClues(point, points)
+					if mainPoint != nil && mainPoint.found {
+						points[mainPoint.name] = *mainPoint
+					} else {
+						continue
+					}
+				}
+
+				newPoint := Point{
+					name:  name,
+					x:     mainPoint.x + clue.x,
+					y:     mainPoint.y + clue.y,
+					found: true,
+				}
+
+				points[newPoint.name] = newPoint
+				return &newPoint
+
+				continue
+			case Between:
+				if clue.aName != name && clue.bName != name {
+					continue
+				}
+
+				mainPoint := &point
+				if !mainPoint.found {
+					mainPoint = solveClues(point, points)
+					if mainPoint != nil && mainPoint.found {
+						points[mainPoint.name] = *mainPoint
+					} else {
+						continue
+					}
+				}
+
+				if clue.aName == name {
+					bPoint := findPoint(clue.bName, points)
+					if bPoint == nil {
+						continue
+					}
+
+					if !bPoint.found {
+						bPoint = solveClues(*bPoint, points)
+						if bPoint != nil && bPoint.found {
+							points[bPoint.name] = *bPoint
+						} else {
+							continue
+						}
+					}
+
+					newPoint := Point{
+						name:  name,
+						x:     2*mainPoint.x - bPoint.x,
+						y:     2*mainPoint.y - bPoint.y,
+						found: true,
+					}
+
+					points[newPoint.name] = newPoint
+					return &newPoint
+				} else {
+					aPoint := findPoint(clue.aName, points)
+					if aPoint == nil {
+						continue
+					}
+
+					if !aPoint.found {
+						aPoint = solveClues(*aPoint, points)
+						if aPoint != nil && aPoint.found {
+							points[aPoint.name] = *aPoint
+						} else {
+							continue
+						}
+					}
+
+					newPoint := Point{
+						name:  name,
+						x:     2*mainPoint.x - aPoint.x,
+						y:     2*mainPoint.y - aPoint.y,
+						found: true,
+					}
+
+					points[newPoint.name] = newPoint
+					return &newPoint
+				}
+
+				continue
+			}
+		}
+	}
+
+	return nil
+}
+
 func findPoint(name string, points map[string]Point) *Point {
 	point, ok := points[name]
 	if !ok {
+		pointPtr := findPointInClues(name, points)
+		if pointPtr != nil {
+			return pointPtr
+		}
+
 		return nil
 	}
 
 	return &point
 }
 
-func part1(points map[string]Point) string {
-	shovelPoint, ok := points[Shovel]
+func parts(name string, points map[string]Point) string {
+	point, ok := points[name]
 	if !ok {
-		log.Fatal("No SHOVEL point found!")
+		log.Fatal(name, " not found!")
 	}
 
-	if !shovelPoint.found {
-		solvedPoint := solveClues(shovelPoint, points)
+	if !point.found {
+		solvedPoint := solveClues(point, points)
 		if solvedPoint == nil || !solvedPoint.found {
 			return "Not found!"
 		}
@@ -244,5 +352,6 @@ func main() {
 	defer file.Close()
 
 	points := readInput(file)
-	fmt.Println("Part 1:", part1(points))
+	fmt.Println("Part 1:", parts(Shovel, points))
+	fmt.Println("Part 2:", parts("X", points))
 }
