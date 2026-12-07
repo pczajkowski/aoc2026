@@ -321,12 +321,12 @@ func parts(name string, points map[string]Point) string {
 		log.Fatal(name, " not found!")
 	}
 
-	if !point.found {
-		solvedPoint := solveClues(point, points)
-		if solvedPoint == nil || !solvedPoint.found {
-			return "Not found!"
-		}
+	if point.found {
+		return fmt.Sprintf("%d,%d", point.x, point.y)
+	}
 
+	solvedPoint := solveClues(point, points)
+	if solvedPoint != nil && solvedPoint.found {
 		return fmt.Sprintf("%d,%d", solvedPoint.x, solvedPoint.y)
 	}
 
