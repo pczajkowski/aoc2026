@@ -155,6 +155,81 @@ func readInput(file *os.File) map[string]Point {
 	return points
 }
 
+func solveClues(point Point, points map[string]Point) *Point {
+	for _, clue := range point.clues {
+		switch clue.kind {
+		case From:
+			aPoint := findPoint(clue.aName, points)
+			if aPoint == nil {
+				continue
+			}
+
+			if !aPoint.found {
+				aPoint = solveClues(*aPoint, points)
+			}
+
+			if aPoint.found {
+				point.x = aPoint.x + clue.x
+				point.y = aPoint.y + clue.y
+				point.found = true
+				return &point
+			}
+		case Between:
+			aPoint := findPoint(clue.aName, points)
+			bPoint := findPoint(clue.bName, points)
+			if aPoint == nil || bPoint == nil {
+				fmt.Println(aPoint, bPoint)
+				continue
+			}
+
+			if !aPoint.found {
+				aPoint = solveClues(*aPoint, points)
+			}
+
+			if !bPoint.found {
+				bPoint = solveClues(*bPoint, points)
+			}
+
+			if aPoint.found && bPoint.found {
+				point.x = (aPoint.x + bPoint.x) / 2
+				point.y = (aPoint.y + bPoint.y) / 2
+				point.found = true
+				return &point
+			}
+		}
+	}
+
+	fmt.Println(point)
+	return nil
+}
+
+func findPoint(name string, points map[string]Point) *Point {
+	point, ok := points[name]
+	if !ok {
+		return nil
+	}
+
+	return &point
+}
+
+func part1(points map[string]Point) string {
+	shovelPoint, ok := points[Shovel]
+	if !ok {
+		log.Fatal("No SHOVEL point found!")
+	}
+
+	if !shovelPoint.found {
+		solvedPoint := solveClues(shovelPoint, points)
+		if solvedPoint == nil || !solvedPoint.found {
+			return "Not found!"
+		}
+
+		return fmt.Sprintf("%d,%d", solvedPoint.x, solvedPoint.y)
+	}
+
+	return "Not found!"
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -169,5 +244,5 @@ func main() {
 	defer file.Close()
 
 	points := readInput(file)
-	fmt.Println(points)
+	fmt.Println("Part 1:", part1(points))
 }
