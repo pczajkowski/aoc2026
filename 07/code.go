@@ -172,6 +172,8 @@ func solveClues(point Point, points map[string]Point) *Point {
 				point.x = aPoint.x + clue.x
 				point.y = aPoint.y + clue.y
 				point.found = true
+				points[point.name] = point
+
 				return &point
 			}
 		case Between:
@@ -194,6 +196,8 @@ func solveClues(point Point, points map[string]Point) *Point {
 				point.x = (aPoint.x + bPoint.x) / 2
 				point.y = (aPoint.y + bPoint.y) / 2
 				point.found = true
+				points[point.name] = point
+
 				return &point
 			}
 		}
@@ -213,7 +217,7 @@ func findPointInClues(name string, points map[string]Point) *Point {
 
 				mainPoint := &point
 				if !mainPoint.found {
-					mainPoint = solveClues(point, points)
+					mainPoint = solveClues(*mainPoint, points)
 					if mainPoint != nil && mainPoint.found {
 						points[mainPoint.name] = *mainPoint
 					} else {
@@ -237,7 +241,7 @@ func findPointInClues(name string, points map[string]Point) *Point {
 
 				mainPoint := &point
 				if !mainPoint.found {
-					mainPoint = solveClues(point, points)
+					mainPoint = solveClues(*mainPoint, points)
 					if mainPoint != nil && mainPoint.found {
 						points[mainPoint.name] = *mainPoint
 					} else {
@@ -306,6 +310,7 @@ func findPoint(name string, points map[string]Point) *Point {
 	if !ok {
 		pointPtr := findPointInClues(name, points)
 		if pointPtr != nil {
+			fmt.Println(pointPtr)
 			return pointPtr
 		}
 
