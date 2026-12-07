@@ -224,8 +224,8 @@ func findPointInClues(name string, points map[string]Point) *Point {
 
 				newPoint := Point{
 					name:  name,
-					x:     mainPoint.x + clue.x,
-					y:     mainPoint.y + clue.y,
+					x:     mainPoint.x - clue.x,
+					y:     mainPoint.y - clue.y,
 					found: true,
 				}
 
