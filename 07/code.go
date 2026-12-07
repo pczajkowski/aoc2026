@@ -199,7 +199,6 @@ func solveClues(point Point, points map[string]Point) *Point {
 		}
 	}
 
-	fmt.Println(point)
 	return nil
 }
 
@@ -231,8 +230,6 @@ func findPointInClues(name string, points map[string]Point) *Point {
 
 				points[newPoint.name] = newPoint
 				return &newPoint
-
-				continue
 			case Between:
 				if clue.aName != name && clue.bName != name {
 					continue
@@ -297,8 +294,6 @@ func findPointInClues(name string, points map[string]Point) *Point {
 					points[newPoint.name] = newPoint
 					return &newPoint
 				}
-
-				continue
 			}
 		}
 	}
