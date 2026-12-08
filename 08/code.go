@@ -49,17 +49,21 @@ func parts(password Password, modifier int) string {
 	password.start += modifier
 	need := password.start + password.length
 	phrase := []byte(password.seed)
-	var index int
+	var index, correction int
+	have := len(phrase)
 
-	for len(phrase) < need {
-		for i := index + index; i >= index; i-- {
+	for have < need {
+		for i := index; i >= 0; i-- {
 			phrase = append(phrase, phrase[i])
 		}
 
 		index++
+		correction++
+		have += index
+		phrase = phrase[1:]
 	}
 
-	return string(phrase[password.start-1 : password.start+password.length-1])
+	return string(phrase[password.start-1-correction : password.start+password.length-1-correction])
 }
 
 func main() {
@@ -77,5 +81,5 @@ func main() {
 
 	password := readInput(file)
 	fmt.Println("Part1:", parts(password, 0))
-	fmt.Println("Part2:", parts(password, 100000000000000))
+	//fmt.Println("Part2:", parts(password, 100000000000000))
 }
