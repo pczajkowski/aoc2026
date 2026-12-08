@@ -45,7 +45,8 @@ func readInput(file *os.File) Password {
 	return password
 }
 
-func part1(password Password) string {
+func parts(password Password, modifier int) string {
+	password.start += modifier
 	need := password.start + password.length
 	phrase := []byte(password.seed)
 	var index int
@@ -75,5 +76,6 @@ func main() {
 	defer file.Close()
 
 	password := readInput(file)
-	fmt.Println("Part1:", part1(password))
+	fmt.Println("Part1:", parts(password, 0))
+	fmt.Println("Part2:", parts(password, 100000000000000))
 }
