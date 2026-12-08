@@ -45,6 +45,22 @@ func readInput(file *os.File) Password {
 	return password
 }
 
+func part1(password Password) string {
+	need := password.start + password.length
+	phrase := []byte(password.seed)
+	var index int
+
+	for len(phrase) < need {
+		for i := index + index; i >= index; i-- {
+			phrase = append(phrase, phrase[i])
+		}
+
+		index++
+	}
+
+	return string(phrase[password.start-1 : password.start+password.length-1])
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatal("You need to specify a file!")
@@ -59,5 +75,5 @@ func main() {
 	defer file.Close()
 
 	password := readInput(file)
-	fmt.Println(password)
+	fmt.Println("Part1:", part1(password))
 }
