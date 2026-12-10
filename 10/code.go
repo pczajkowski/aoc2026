@@ -56,10 +56,10 @@ func readInput(file *os.File) []Region {
 }
 
 var directions []Point = []Point{
-	Point{x: 0, y: -1}, // Up
 	Point{x: 0, y: 1},  // Down
-	Point{x: -1, y: 0}, // Left
 	Point{x: 1, y: 0},  // Right
+	Point{x: -1, y: 0}, // Left
+	Point{x: 0, y: -1}, // Up
 }
 
 func getSuccessors(p Point, maze [][]byte) []Point {
@@ -97,7 +97,8 @@ func solveMaze(start Point, maze [][]byte) *Point {
 
 		successors := getSuccessors(current, maze)
 		for i := range successors {
-			if explored[successors[i].String()] < successors[i].cost {
+			prevCost, exists := explored[successors[i].String()]
+			if exists && prevCost < successors[i].cost {
 				continue
 			}
 
@@ -107,6 +108,26 @@ func solveMaze(start Point, maze [][]byte) *Point {
 	}
 
 	return nil
+}
+
+func part1(regions []Region) int {
+	totalCost := 1
+
+	for i, region := range regions {
+		var totalCostForRegion int
+		for _, robot := range region.robots {
+			result := solveMaze(robot, region.maze)
+			if result == nil {
+				log.Fatalf("No path found for robot at %s in region %d!\n", robot.String(), i)
+			}
+
+			totalCostForRegion += result.cost
+		}
+
+		totalCost *= totalCostForRegion
+	}
+
+	return totalCost
 }
 
 func main() {
@@ -123,6 +144,5 @@ func main() {
 	defer file.Close()
 
 	regions := readInput(file)
-
-	fmt.Println(regions)
+	fmt.Println("Part1:", part1(regions))
 }
