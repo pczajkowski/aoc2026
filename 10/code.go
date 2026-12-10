@@ -13,6 +13,10 @@ type Point struct {
 	cost int
 }
 
+func (p Point) String() string {
+	return fmt.Sprintf("(%d, %d)", p.x, p.y)
+}
+
 type Region struct {
 	maze     [][]byte
 	robots   []Point
@@ -49,6 +53,60 @@ func readInput(file *os.File) []Region {
 
 	regions = append(regions, currentRegion)
 	return regions
+}
+
+var directions []Point = []Point{
+	Point{x: 0, y: -1}, // Up
+	Point{x: 0, y: 1},  // Down
+	Point{x: -1, y: 0}, // Left
+	Point{x: 1, y: 0},  // Right
+}
+
+func getSuccessors(p Point, maze [][]byte) []Point {
+	var successors []Point
+
+	for _, dir := range directions {
+		newX := p.x + dir.x
+		newY := p.y + dir.y
+
+		if newY >= 0 && newY < len(maze) && newX >= 0 && newX < len(maze[newY]) {
+			if maze[newY][newX] != '#' {
+				successors = append(successors, Point{x: newX, y: newY, cost: p.cost + 1})
+			}
+		}
+	}
+
+	return successors
+}
+
+func solveMaze(start Point, maze [][]byte) *Point {
+	frontier := []Point{start}
+	explored := make(map[string]int)
+
+	for {
+		if len(frontier) == 0 {
+			break
+		}
+
+		current := frontier[0]
+		frontier = frontier[1:]
+
+		if maze[current.y][current.x] == 'S' {
+			return &current
+		}
+
+		successors := getSuccessors(current, maze)
+		for i := range successors {
+			if explored[successors[i].String()] < successors[i].cost {
+				continue
+			}
+
+			explored[successors[i].String()] = successors[i].cost
+			frontier = append(frontier, successors[i])
+		}
+	}
+
+	return nil
 }
 
 func main() {
