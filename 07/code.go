@@ -353,5 +353,5 @@ func main() {
 
 	points := readInput(file)
 	fmt.Println("Part 1:", parts(Shovel, points))
-	fmt.Println("Part 2:", parts("X", points))
+	// fmt.Println("Part 2:", parts("X", points))
 }
