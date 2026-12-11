@@ -19,7 +19,7 @@ const (
 
 type Condition struct {
 	operator byte
-	value    int
+	value    int64
 }
 
 type SubtractionType int
@@ -31,7 +31,7 @@ const (
 
 type Instruction struct {
 	operation       byte
-	argument        int
+	argument        int64
 	subtractionType SubtractionType
 	condition       *Condition
 }
@@ -41,7 +41,7 @@ func readInput(file *os.File) []Instruction {
 	var instructions []Instruction
 
 	conditionRegex := regexp.MustCompile(` if.*`)
-	valueRegex := regexp.MustCompile(`\d+$`)
+	valueRegex := regexp.MustCompile(`-?\d+$`)
 
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -63,12 +63,12 @@ func readInput(file *os.File) []Instruction {
 			if strings.Contains(conditionString, "<") {
 				instruction.condition = &Condition{
 					operator: '<',
-					value:    conditionValue,
+					value:    int64(conditionValue),
 				}
 			} else {
 				instruction.condition = &Condition{
 					operator: '>',
-					value:    conditionValue,
+					value:    int64(conditionValue),
 				}
 			}
 		}
@@ -85,8 +85,9 @@ func readInput(file *os.File) []Instruction {
 			instruction.operation = '-'
 		}
 
+		var intValue int
 		if parts[0] == Accumulator {
-			instruction.argument, errInt = strconv.Atoi(parts[1])
+			intValue, errInt = strconv.Atoi(parts[1])
 			if errInt != nil {
 				log.Fatalf("Failed to convert %s to int!\n", parts[1])
 			}
@@ -95,7 +96,7 @@ func readInput(file *os.File) []Instruction {
 				instruction.subtractionType = FromAccumulator
 			}
 		} else {
-			instruction.argument, errInt = strconv.Atoi(parts[0])
+			intValue, errInt = strconv.Atoi(parts[0])
 			if errInt != nil {
 				log.Fatalf("Failed to convert %s to int!\n", parts[0])
 			}
@@ -105,14 +106,15 @@ func readInput(file *os.File) []Instruction {
 			}
 		}
 
+		instruction.argument = int64(intValue)
 		instructions = append(instructions, instruction)
 	}
 
 	return instructions
 }
 
-func part1(instructions []Instruction) int {
-	accumulator := 2026
+func part1(instructions []Instruction) int64 {
+	var accumulator int64 = 2026
 
 	for _, instruction := range instructions {
 		if instruction.condition != nil {
