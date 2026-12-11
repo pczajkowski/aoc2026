@@ -44,7 +44,7 @@ func readInput(file *os.File) []Instruction {
 		var condition *Condition
 		conditionString := conditionRegex.FindString(line)
 		if conditionString != "" {
-			conditionRegex.ReplaceAllString(line, "")
+			line = conditionRegex.ReplaceAllString(line, "")
 
 			valueString := valueRegex.FindString(conditionString)
 			conditionValue, err := strconv.Atoi(valueString)
@@ -63,9 +63,41 @@ func readInput(file *os.File) []Instruction {
 					value:    conditionValue,
 				}
 			}
-
-			fmt.Println(condition)
 		}
+
+		line = strings.TrimPrefix(line, InstructionPrefix)
+		var operation byte
+		var argument int
+		var errInt error
+		var parts []string
+
+		if strings.Contains(line, Addition) {
+			parts = strings.Split(line, Addition)
+			operation = '+'
+		} else {
+			parts = strings.Split(line, Subtraction)
+			operation = '-'
+		}
+
+		if parts[0] == Accumulator {
+			argument, errInt = strconv.Atoi(parts[1])
+			if errInt != nil {
+				log.Fatalf("Failed to convert %s to int!\n", parts[1])
+			}
+		} else {
+			argument, errInt = strconv.Atoi(parts[0])
+			if errInt != nil {
+				log.Fatalf("Failed to convert %s to int!\n", parts[0])
+			}
+		}
+
+		instruction := Instruction{
+			operation: operation,
+			argument:  argument,
+			condition: condition,
+		}
+
+		instructions = append(instructions, instruction)
 	}
 
 	return instructions
