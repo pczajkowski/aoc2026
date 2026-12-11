@@ -22,10 +22,18 @@ type Condition struct {
 	value    int
 }
 
+type SubtractionType int
+
+const (
+	FromAccumulator SubtractionType = iota
+	FromArgument
+)
+
 type Instruction struct {
-	operation byte
-	argument  int
-	condition *Condition
+	operation       byte
+	argument        int
+	subtractionType SubtractionType
+	condition       *Condition
 }
 
 func readInput(file *os.File) []Instruction {
@@ -41,7 +49,7 @@ func readInput(file *os.File) []Instruction {
 			break
 		}
 
-		var condition *Condition
+		var instruction Instruction
 		conditionString := conditionRegex.FindString(line)
 		if conditionString != "" {
 			line = conditionRegex.ReplaceAllString(line, "")
@@ -53,12 +61,12 @@ func readInput(file *os.File) []Instruction {
 			}
 
 			if strings.Contains(conditionString, "<") {
-				condition = &Condition{
+				instruction.condition = &Condition{
 					operator: '<',
 					value:    conditionValue,
 				}
 			} else {
-				condition = &Condition{
+				instruction.condition = &Condition{
 					operator: '>',
 					value:    conditionValue,
 				}
@@ -66,41 +74,73 @@ func readInput(file *os.File) []Instruction {
 		}
 
 		line = strings.TrimPrefix(line, InstructionPrefix)
-		var operation byte
-		var argument int
 		var errInt error
 		var parts []string
 
 		if strings.Contains(line, Addition) {
 			parts = strings.Split(line, Addition)
-			operation = '+'
+			instruction.operation = '+'
 		} else {
 			parts = strings.Split(line, Subtraction)
-			operation = '-'
+			instruction.operation = '-'
 		}
 
 		if parts[0] == Accumulator {
-			argument, errInt = strconv.Atoi(parts[1])
+			instruction.argument, errInt = strconv.Atoi(parts[1])
 			if errInt != nil {
 				log.Fatalf("Failed to convert %s to int!\n", parts[1])
 			}
+
+			if instruction.operation == '-' {
+				instruction.subtractionType = FromAccumulator
+			}
 		} else {
-			argument, errInt = strconv.Atoi(parts[0])
+			instruction.argument, errInt = strconv.Atoi(parts[0])
 			if errInt != nil {
 				log.Fatalf("Failed to convert %s to int!\n", parts[0])
 			}
-		}
 
-		instruction := Instruction{
-			operation: operation,
-			argument:  argument,
-			condition: condition,
+			if instruction.operation == '-' {
+				instruction.subtractionType = FromArgument
+			}
 		}
 
 		instructions = append(instructions, instruction)
 	}
 
 	return instructions
+}
+
+func part1(instructions []Instruction) int {
+	accumulator := 2026
+
+	for _, instruction := range instructions {
+		if instruction.condition != nil {
+			switch instruction.condition.operator {
+			case '<':
+				if accumulator >= instruction.condition.value {
+					continue
+				}
+			case '>':
+				if accumulator <= instruction.condition.value {
+					continue
+				}
+			}
+		}
+
+		switch instruction.operation {
+		case '+':
+			accumulator += instruction.argument
+		case '-':
+			if instruction.subtractionType == FromAccumulator {
+				accumulator -= instruction.argument
+			} else {
+				accumulator = instruction.argument - accumulator
+			}
+		}
+	}
+
+	return accumulator
 }
 
 func main() {
@@ -117,5 +157,5 @@ func main() {
 	defer file.Close()
 
 	instructions := readInput(file)
-	fmt.Println(instructions)
+	fmt.Println("Part1:", part1(instructions))
 }
